@@ -1,4 +1,4 @@
-# LeadFlow AI
+# BookPulse
 
 A 24/7 AI Receptionist & Appointment Booking system for local US service businesses (plumbers, HVAC, dentists, etc.). Built with Next.js (App Router), Tailwind CSS, and the Google Gemini API.
 

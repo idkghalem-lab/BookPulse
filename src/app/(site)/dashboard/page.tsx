@@ -63,7 +63,7 @@ export default function DashboardPage() {
   title="AI Receptionist"
 ></iframe>`;
 
-  const scriptSnippet = `<script src="${origin}/widget.js" data-leadflow-url="${origin}/widget"><\/script>`;
+  const scriptSnippet = `<script src="${origin}/widget.js" data-bookpulse-url="${origin}/widget"><\/script>`;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">

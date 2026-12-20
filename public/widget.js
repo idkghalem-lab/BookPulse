@@ -1,18 +1,18 @@
-/* LeadFlow AI embeddable widget loader.
- * Usage: <script src="https://YOUR_DOMAIN/widget.js" data-leadflow-url="https://YOUR_DOMAIN/widget"></script>
+/* BookPulse embeddable widget loader.
+ * Usage: <script src="https://YOUR_DOMAIN/widget.js" data-bookpulse-url="https://YOUR_DOMAIN/widget"></script>
  */
 (function () {
   var script = document.currentScript;
   if (!script) return;
 
   var url =
-    script.getAttribute("data-leadflow-url") ||
+    script.getAttribute("data-bookpulse-url") ||
     new URL("/widget", script.src).href.replace(/\/widget\.js.*$/, "/widget");
 
-  if (document.getElementById("leadflow-widget-frame")) return;
+  if (document.getElementById("bookpulse-widget-frame")) return;
 
   var iframe = document.createElement("iframe");
-  iframe.id = "leadflow-widget-frame";
+  iframe.id = "bookpulse-widget-frame";
   iframe.src = url;
   iframe.title = "AI Receptionist";
   iframe.setAttribute("loading", "lazy");

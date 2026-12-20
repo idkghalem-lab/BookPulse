@@ -3,7 +3,7 @@ import Link from "next/link";
 import "../globals.css";
 
 export const metadata: Metadata = {
-  title: "LeadFlow AI — 24/7 AI Receptionist",
+  title: "BookPulse — 24/7 AI Receptionist",
   description:
     "An AI receptionist and appointment booking assistant for local service businesses.",
 };
@@ -25,7 +25,7 @@ export default function RootLayout({
                 </svg>
               </span>
               <span className="text-lg font-bold tracking-tight">
-                LeadFlow <span className="text-blue-600">AI</span>
+                Book<span className="text-blue-600">Pulse</span>
               </span>
             </Link>
             <nav className="flex items-center gap-1 sm:gap-2">
@@ -53,7 +53,7 @@ export default function RootLayout({
         <main>{children}</main>
         <footer className="border-t border-slate-200 bg-white">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-slate-400 sm:flex-row sm:px-6 lg:px-8">
-            <p>LeadFlow AI — never miss another customer call.</p>
+            <p>BookPulse — never miss another customer call.</p>
             <p>Built for plumbers, HVAC techs, dentists & local service pros.</p>
           </div>
         </footer>
