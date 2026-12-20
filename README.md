@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LeadFlow AI
 
-## Getting Started
+A 24/7 AI Receptionist & Appointment Booking system for local US service businesses (plumbers, HVAC, dentists, etc.). Built with Next.js (App Router), Tailwind CSS, and the Google Gemini API.
 
-First, run the development server:
+## Features
+
+- **Interactive Live Demo (`/`)** — configure the business (name, type, services & pricing, hours) and chat with the AI receptionist exactly as a customer would. The agent answers questions from your business info and guides customers through booking.
+- **Bookings Dashboard (`/dashboard`)** — table of all captured leads (name, phone, service, preferred date/time, status). Click a status badge to toggle New ↔ Confirmed. Auto-refreshes every 10s.
+- **Embeddable Widget** — copy-paste `<script>` or `<iframe>` snippet from the dashboard to add the chat to any website. Served chromeless at `/widget` via `public/widget.js`.
+- **Zero-setup storage** — bookings and business config persist to local JSON files in `data/` (gitignored). Swap `src/lib/store.ts` for Postgres/Supabase later without touching routes or UI.
+
+## Getting started
 
 ```bash
+npm install
+cp .env.local.example .env.local   # optional: add your Gemini key
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Gemini API key (optional)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Set `GEMINI_API_KEY` in `.env.local` (free key: https://aistudio.google.com/app/apikey) to power the chat with Gemini. Without a key, a built-in rule-based receptionist handles the demo so everything works out of the box.
 
-## Learn More
+The chat instructs Gemini to emit a `[[BOOKING]]{...}` marker once it has collected name, phone, service, and preferred date/time; `/api/chat` strips the marker and returns it as structured data, which the widget POSTs to `/api/bookings`.
 
-To learn more about Next.js, take a look at the following resources:
+## Project structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/
+  app/
+    (site)/            # pages with header/footer
+      page.tsx         # live demo
+      dashboard/       # bookings dashboard + embed modal
+    widget/            # chromeless embeddable chat page
+    api/
+      chat/route.ts    # Gemini + fallback receptionist
+      bookings/route.ts# GET/POST/PATCH bookings (JSON storage)
+      business/route.ts# GET/PUT active business config
+  components/          # ChatWidget, BusinessSetupForm
+  lib/                 # types, JSON store, fallback receptionist
+data/                 # runtime JSON storage (gitignored)
+public/widget.js      # embeddable loader script
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Scripts
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run dev` — dev server
+- `npm run build` / `npm start` — production build & serve
+- `npm run lint` — ESLint
