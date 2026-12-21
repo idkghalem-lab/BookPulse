@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import NavAuth from "@/components/NavAuth";
+import ThemeToggle from "@/components/ThemeToggle";
 import "../globals.css";
 
 export const metadata: Metadata = {
@@ -17,6 +18,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("bp-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}})()`,
+          }}
+        />
         <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/80 backdrop-blur">
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
             <Link href="/" className="flex items-center gap-2.5">
@@ -36,6 +42,7 @@ export default function RootLayout({
               >
                 Live Demo
               </Link>
+              <ThemeToggle />
               <NavAuth />
             </nav>
           </div>
