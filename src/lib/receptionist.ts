@@ -67,26 +67,34 @@ function findService(business: BusinessConfig, text: string): string {
   return "";
 }
 
-const NON_NAME_RE =
-  /^(yes|no|ok|okay|sure|thanks|thank you|hi|hello|hey|please|maybe|idk|dunno|not sure|i don'?t know|nope|yeah|yep)$/i;
+const NON_NAME_START_RE =
+  /^(what|when|where|how|why|can|could|do|does|did|is|are|was|were|will|would|should|may|might|must|the|a|an|my|i|we|you|he|she|it|they|to|for|and|or|but|if|then|than|that|this|these|those|not|no|yes|ok|okay|sure|thanks|thank|please|hi|hello|hey|maybe|idk|dunno)\b/i;
 
 function isBareName(text: string): boolean {
+  if (text.includes("?")) return false;
   const t = text.trim().replace(/[.!?]+$/, "");
-  if (!t || t.length > 40 || NON_NAME_RE.test(t)) return false;
-  if (/\d/.test(t)) return false;
+  if (!t || t.length > 40) return false;
+  if (/\d/.test(t) || NON_NAME_START_RE.test(t)) return false;
   const words = t.split(/\s+/).filter(Boolean);
   return words.length >= 1 && words.length <= 3;
 }
 
+const SUMMARY_RE = /so far i have|name\s*:/i;
+
 function nameFromAnswer(messages: ChatMessage[]): string {
   for (let i = messages.length - 1; i >= 0; i--) {
     const m = messages[i];
-    if (m.role === "assistant" && /\bname\b/i.test(m.content)) {
-      const reply = messages.slice(i + 1).find((x) => x.role === "user");
-      if (reply && isBareName(reply.content)) {
-        return reply.content.trim().replace(/[.!?]+$/, "");
+    if (
+      m.role === "assistant" &&
+      /\bname\b/i.test(m.content) &&
+      !SUMMARY_RE.test(m.content)
+    ) {
+      // first plausible name the user gave after being asked
+      for (const u of messages.slice(i + 1)) {
+        if (u.role === "user" && isBareName(u.content)) {
+          return u.content.trim().replace(/[.!?]+$/, "");
+        }
       }
-      return "";
     }
   }
   return "";
@@ -148,7 +156,7 @@ function answerQuestion(business: BusinessConfig, q: string): string | null {
 const AFFIRMATIVE_RE =
   /^\s*(yes|yeah|yep|yup|sure|ok|okay|please|sounds good|go ahead|let'?s do it|i'?d like to|sign me up)\b/i;
 const BOOKING_WORDS_RE =
-  /\b(book|booking|schedule|appointment|reserve|sign me up)\b/i;
+  /\b(sched\w*|sked\w*|book\w*|appoint\w*|reserv\w*|sign me up)\b/i;
 
 function wantsBooking(messages: ChatMessage[], lastText: string): boolean {
   if (BOOKING_WORDS_RE.test(lastText)) return true;
@@ -205,8 +213,10 @@ export function fallbackReceptionist(
   const answer = answerQuestion(business, lastText);
 
   if (missing.length === 4) {
+    // A question (e.g. "schedule of working?") gets answered, not booked
+    const isQuestion = lastText.trim().endsWith("?");
     // Customer accepted a booking offer -> start collecting details
-    if (wantsBooking(messages, lastText)) {
+    if (wantsBooking(messages, lastText) && !(answer && isQuestion)) {
       return {
         reply: `Great! Let's get you booked in. Could I start with your full name?`,
       };
