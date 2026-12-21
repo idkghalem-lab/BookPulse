@@ -5,7 +5,11 @@ import {
   SESSION_COOKIE,
   sessionCookieOptions,
 } from "@/lib/auth";
-import { createBusinessForOwner, createUserAccount } from "@/lib/store";
+import {
+  createBusinessForOwner,
+  createUserAccount,
+  startTrialSubscription,
+} from "@/lib/store";
 import { DEFAULT_BUSINESS } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -43,6 +47,7 @@ export async function POST(req: NextRequest) {
       ...DEFAULT_BUSINESS,
       name,
     });
+    await startTrialSubscription(user.id);
 
     const token = await createAuthSession(user.id);
     const res = NextResponse.json(

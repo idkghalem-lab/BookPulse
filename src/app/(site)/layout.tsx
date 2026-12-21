@@ -42,6 +42,12 @@ export default function RootLayout({
               >
                 Live Demo
               </Link>
+              <Link
+                href="/payment"
+                className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+              >
+                Pricing
+              </Link>
               <ThemeToggle />
               <NavAuth />
             </nav>

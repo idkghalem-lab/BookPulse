@@ -43,6 +43,27 @@ export interface Booking {
   createdAt: string;
 }
 
+export type SubscriptionStatus =
+  | "trialing"
+  | "active"
+  | "past_due"
+  | "canceled";
+
+export interface Subscription {
+  userId: string;
+  status: SubscriptionStatus;
+  trialEndsAt: string | null;
+  currentPeriodEnd: string | null;
+  stripeCustomerId: string | null;
+  createdAt: string;
+}
+
+export const PLAN = {
+  name: "Pro",
+  priceMonthly: 49,
+  trialDays: 7,
+} as const;
+
 export interface ChatMessage {
   role: "user" | "assistant";
   content: string;

@@ -7,8 +7,11 @@ export default function ThemeToggle() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
-    setMounted(true);
+    const kickoff = setTimeout(() => {
+      setDark(document.documentElement.classList.contains("dark"));
+      setMounted(true);
+    }, 0);
+    return () => clearTimeout(kickoff);
   }, []);
 
   function toggle() {

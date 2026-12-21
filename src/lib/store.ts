@@ -6,13 +6,15 @@ import type {
   BusinessConfig,
   BusinessRecord,
   SessionRecord,
+  Subscription,
   UserAccount,
 } from "./types";
-import { DEMO_BUSINESS, DEMO_SLUG, DEFAULT_BUSINESS } from "./types";
+import { DEMO_BUSINESS, DEMO_SLUG, DEFAULT_BUSINESS, PLAN } from "./types";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const USERS_FILE = path.join(DATA_DIR, "users.json");
 const SESSIONS_FILE = path.join(DATA_DIR, "sessions.json");
+const SUBSCRIPTIONS_FILE = path.join(DATA_DIR, "subscriptions.json");
 const BUSINESSES_FILE = path.join(DATA_DIR, "businesses.json");
 const BOOKINGS_FILE = path.join(DATA_DIR, "bookings.json");
 
@@ -90,6 +92,16 @@ function ensureSchema(): Promise<void> {
           service TEXT NOT NULL,
           preferred_date_time TEXT NOT NULL,
           status TEXT NOT NULL DEFAULT 'new',
+          created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+        )
+      `;
+      await db`
+        CREATE TABLE IF NOT EXISTS subscriptions (
+          user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+          status TEXT NOT NULL DEFAULT 'trialing',
+          trial_ends_at TIMESTAMPTZ,
+          current_period_end TIMESTAMPTZ,
+          stripe_customer_id TEXT,
           created_at TIMESTAMPTZ NOT NULL DEFAULT now()
         )
       `;
@@ -230,6 +242,51 @@ async function pgGetSessionUserId(token: string): Promise<string | null> {
 async function pgDeleteSession(token: string): Promise<void> {
   await ensureSchema();
   await getSql()`DELETE FROM sessions WHERE token = ${token}`;
+}
+
+type SubRow = {
+  user_id: string;
+  status: Subscription["status"];
+  trial_ends_at: Date | null;
+  current_period_end: Date | null;
+  stripe_customer_id: string | null;
+  created_at: Date;
+};
+
+function rowToSubscription(r: SubRow): Subscription {
+  return {
+    userId: r.user_id,
+    status: r.status,
+    trialEndsAt: r.trial_ends_at ? toIso(r.trial_ends_at) : null,
+    currentPeriodEnd: r.current_period_end
+      ? toIso(r.current_period_end)
+      : null,
+    stripeCustomerId: r.stripe_customer_id,
+    createdAt: toIso(r.created_at),
+  };
+}
+
+async function pgGetSubscription(userId: string): Promise<Subscription | null> {
+  await ensureSchema();
+  const rows = await getSql()<SubRow[]>`
+    SELECT * FROM subscriptions WHERE user_id = ${userId} LIMIT 1
+  `;
+  return rows[0] ? rowToSubscription(rows[0]) : null;
+}
+
+async function pgSaveSubscription(sub: Subscription): Promise<Subscription> {
+  await ensureSchema();
+  const [row] = await getSql()<SubRow[]>`
+    INSERT INTO subscriptions (user_id, status, trial_ends_at, current_period_end, stripe_customer_id)
+    VALUES (${sub.userId}, ${sub.status}, ${sub.trialEndsAt}, ${sub.currentPeriodEnd}, ${sub.stripeCustomerId})
+    ON CONFLICT (user_id) DO UPDATE SET
+      status = EXCLUDED.status,
+      trial_ends_at = EXCLUDED.trial_ends_at,
+      current_period_end = EXCLUDED.current_period_end,
+      stripe_customer_id = EXCLUDED.stripe_customer_id
+    RETURNING *
+  `;
+  return rowToSubscription(row);
 }
 
 async function pgSlugExists(slug: string): Promise<boolean> {
@@ -424,6 +481,21 @@ async function jsonDeleteSession(token: string): Promise<void> {
   );
 }
 
+async function jsonGetSubscriptions(): Promise<Subscription[]> {
+  return readJson<Subscription[]>(SUBSCRIPTIONS_FILE, []);
+}
+
+async function jsonSaveSubscription(
+  sub: Subscription
+): Promise<Subscription> {
+  const subs = await jsonGetSubscriptions();
+  const idx = subs.findIndex((s) => s.userId === sub.userId);
+  if (idx === -1) subs.push(sub);
+  else subs[idx] = sub;
+  await writeJson(SUBSCRIPTIONS_FILE, subs);
+  return sub;
+}
+
 async function jsonSlugExists(slug: string): Promise<boolean> {
   const businesses = await readJson<BusinessRecord[]>(BUSINESSES_FILE, []);
   return businesses.some((b) => b.slug === slug);
@@ -606,6 +678,38 @@ export function updateBookingStatus(
   return usePostgres
     ? pgUpdateBookingStatus(id, status, businessId)
     : jsonUpdateBookingStatus(id, status, businessId);
+}
+
+export function getSubscription(
+  userId: string
+): Promise<Subscription | null> {
+  return usePostgres
+    ? pgGetSubscription(userId)
+    : jsonGetSubscriptions().then(
+        (subs) => subs.find((s) => s.userId === userId) ?? null
+      );
+}
+
+export function saveSubscription(
+  sub: Subscription
+): Promise<Subscription> {
+  return usePostgres ? pgSaveSubscription(sub) : jsonSaveSubscription(sub);
+}
+
+export async function startTrialSubscription(
+  userId: string
+): Promise<Subscription> {
+  const existing = await getSubscription(userId);
+  if (existing) return existing;
+  const now = Date.now();
+  return saveSubscription({
+    userId,
+    status: "trialing",
+    trialEndsAt: new Date(now + PLAN.trialDays * 24 * 60 * 60 * 1000).toISOString(),
+    currentPeriodEnd: null,
+    stripeCustomerId: null,
+    createdAt: new Date(now).toISOString(),
+  });
 }
 
 export { DEFAULT_BUSINESS };
