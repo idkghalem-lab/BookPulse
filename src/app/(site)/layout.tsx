@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import CopyBookingLink from "@/components/CopyBookingLink";
 import "../globals.css";
 
 export const metadata: Metadata = {
@@ -41,6 +42,7 @@ export default function RootLayout({
               >
                 Dashboard
               </Link>
+              <CopyBookingLink className="hidden md:inline-flex" label="Copy /book link" />
               <Link
                 href="/dashboard#embed"
                 className="hidden rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 sm:block"

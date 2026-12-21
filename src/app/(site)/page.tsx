@@ -35,7 +35,7 @@ export default function DemoPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         {/* Business setup */}
-        <div className="lg:col-span-2">
+        <div className="min-w-0 lg:col-span-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div className="mb-5 flex items-center gap-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
@@ -59,7 +59,7 @@ export default function DemoPage() {
         </div>
 
         {/* Chat widget */}
-        <div className="lg:col-span-3">
+        <div className="min-w-0 lg:col-span-3">
           <div className="flex h-full flex-col rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm sm:p-5">
             <div className="mb-3 flex items-center justify-between px-1">
               <h2 className="text-base font-semibold text-slate-900">

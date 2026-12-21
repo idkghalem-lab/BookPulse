@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import CopyBookingLink from "@/components/CopyBookingLink";
 import type { Booking } from "@/lib/types";
 
 function formatDate(iso: string) {
@@ -77,7 +78,8 @@ export default function DashboardPage() {
             AI receptionist
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <CopyBookingLink />
           <button
             onClick={load}
             className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"

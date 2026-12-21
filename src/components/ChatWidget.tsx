@@ -148,7 +148,7 @@ export default function ChatWidget({
             className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
           >
             <div
-              className={`max-w-[80%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+              className={`max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-sm leading-relaxed [overflow-wrap:anywhere] ${
                 m.role === "user"
                   ? "rounded-br-md bg-blue-600 text-white"
                   : "rounded-bl-md bg-slate-100 text-slate-800"
