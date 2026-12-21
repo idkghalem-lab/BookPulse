@@ -26,6 +26,7 @@ export default function ChatWidget({
   const [bookings, setBookings] = useState<BookingResult[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const greeted = useRef(false);
+  const lastBookingKey = useRef("");
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
@@ -76,6 +77,9 @@ export default function ChatWidget({
       setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
 
       if (data.booking) {
+        const key = JSON.stringify(data.booking);
+        if (key === lastBookingKey.current) return;
+        lastBookingKey.current = key;
         const bres = await fetch("/api/bookings", {
           method: "POST",
           headers: { "Content-Type": "application/json" },

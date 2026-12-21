@@ -67,6 +67,31 @@ function findService(business: BusinessConfig, text: string): string {
   return "";
 }
 
+const NON_NAME_RE =
+  /^(yes|no|ok|okay|sure|thanks|thank you|hi|hello|hey|please|maybe|idk|dunno|not sure|i don'?t know|nope|yeah|yep)$/i;
+
+function isBareName(text: string): boolean {
+  const t = text.trim().replace(/[.!?]+$/, "");
+  if (!t || t.length > 40 || NON_NAME_RE.test(t)) return false;
+  if (/\d/.test(t)) return false;
+  const words = t.split(/\s+/).filter(Boolean);
+  return words.length >= 1 && words.length <= 3;
+}
+
+function nameFromAnswer(messages: ChatMessage[]): string {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i];
+    if (m.role === "assistant" && /\bname\b/i.test(m.content)) {
+      const reply = messages.slice(i + 1).find((x) => x.role === "user");
+      if (reply && isBareName(reply.content)) {
+        return reply.content.trim().replace(/[.!?]+$/, "");
+      }
+      return "";
+    }
+  }
+  return "";
+}
+
 function extractBookingFields(
   business: BusinessConfig,
   messages: ChatMessage[]
@@ -76,7 +101,8 @@ function extractBookingFields(
   const nameMatch = text.match(NAME_RE);
   const dtMatch = text.match(DATETIME_RE);
   return {
-    customerName: nameMatch ? nameMatch[1].trim() : "",
+    customerName:
+      (nameMatch ? nameMatch[1].trim() : "") || nameFromAnswer(messages),
     phone: phoneMatch ? phoneMatch[0].trim() : "",
     service: findService(business, text),
     preferredDateTime: dtMatch ? dtMatch[0].trim() : "",
@@ -119,12 +145,45 @@ function answerQuestion(business: BusinessConfig, q: string): string | null {
   return null;
 }
 
+const AFFIRMATIVE_RE =
+  /^\s*(yes|yeah|yep|yup|sure|ok|okay|please|sounds good|go ahead|let'?s do it|i'?d like to|sign me up)\b/i;
+const BOOKING_WORDS_RE =
+  /\b(book|booking|schedule|appointment|reserve|sign me up)\b/i;
+
+function wantsBooking(messages: ChatMessage[], lastText: string): boolean {
+  if (BOOKING_WORDS_RE.test(lastText)) return true;
+  const offered = messages.some(
+    (m) =>
+      m.role === "assistant" &&
+      /(book|schedule|appointment|visit)/i.test(m.content)
+  );
+  return offered && AFFIRMATIVE_RE.test(lastText);
+}
+
+function alreadyBooked(messages: ChatMessage[]): boolean {
+  return messages.some(
+    (m) =>
+      m.role === "assistant" &&
+      /(got you down for|appointment confirmed|booking reference)/i.test(m.content)
+  );
+}
+
 export function fallbackReceptionist(
   business: BusinessConfig,
   messages: ChatMessage[]
 ): ReceptionistResult {
   const lastUser = [...messages].reverse().find((m) => m.role === "user");
   const lastText = lastUser?.content ?? "";
+
+  // Never emit a duplicate booking for the same conversation
+  if (alreadyBooked(messages)) {
+    const answer = answerQuestion(business, lastText);
+    return {
+      reply:
+        answer ??
+        `Your appointment is all set — our team will reach out to confirm. Is there anything else I can help you with?`,
+    };
+  }
 
   const draft = extractBookingFields(business, messages);
   const missing = missingFields(draft);
@@ -146,6 +205,12 @@ export function fallbackReceptionist(
   const answer = answerQuestion(business, lastText);
 
   if (missing.length === 4) {
+    // Customer accepted a booking offer -> start collecting details
+    if (wantsBooking(messages, lastText)) {
+      return {
+        reply: `Great! Let's get you booked in. Could I start with your full name?`,
+      };
+    }
     // Nothing collected yet
     if (answer) return { reply: answer };
     return {

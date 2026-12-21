@@ -40,6 +40,7 @@ RULES:
 - Once you have ALL four details, confirm the appointment clearly (name, service, date/time, phone) and end your reply with a final line in EXACTLY this format (nothing after it):
 [[BOOKING]]{"customerName":"...","phone":"...","service":"...","preferredDateTime":"..."}
 - Never emit the [[BOOKING]] marker until all four details are confirmed by the customer.
+- Emit the [[BOOKING]] marker only once per appointment — never repeat it for the same booking.
 - Do not make up prices, availability, or policies not listed above.`;
 }
 
