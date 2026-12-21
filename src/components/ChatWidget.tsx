@@ -6,8 +6,10 @@ import type { BusinessConfig, ChatMessage } from "@/lib/types";
 
 interface Props {
   business: BusinessConfig;
+  businessSlug?: string;
   compact?: boolean;
   heightClass?: string;
+  ownerView?: boolean;
 }
 
 interface BookingResult {
@@ -17,8 +19,10 @@ interface BookingResult {
 
 export default function ChatWidget({
   business,
+  businessSlug = "demo",
   compact = false,
   heightClass = "h-[560px]",
+  ownerView = false,
 }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -83,7 +87,7 @@ export default function ChatWidget({
         const bres = await fetch("/api/bookings", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data.booking),
+          body: JSON.stringify({ ...data.booking, businessSlug }),
         });
         const bdata = (await bres.json()) as {
           booking?: BookingResult;
@@ -167,7 +171,7 @@ export default function ChatWidget({
             </div>
           </div>
         )}
-        {bookings.length > 0 && (
+        {ownerView && bookings.length > 0 && (
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-800">
             {bookings.length} appointment{bookings.length > 1 ? "s" : ""} booked this
             session — view them on the{" "}

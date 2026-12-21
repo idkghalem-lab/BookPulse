@@ -1,9 +1,6 @@
-import BookingPage from "@/components/BookingPage";
-import { getBusiness } from "@/lib/store";
+import { redirect } from "next/navigation";
+import { DEMO_SLUG } from "@/lib/types";
 
-export const dynamic = "force-dynamic";
-
-export default async function BookRoute() {
-  const business = await getBusiness();
-  return <BookingPage business={business} />;
+export default function BookIndex() {
+  redirect(`/book/${DEMO_SLUG}`);
 }

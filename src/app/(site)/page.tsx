@@ -18,18 +18,43 @@ export default function DemoPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-          Live AI Receptionist Demo
+      {/* Hero */}
+      <section className="mb-10 rounded-3xl bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-600 px-6 py-12 text-center text-white shadow-lg sm:px-12 sm:py-16">
+        <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
+          Never Miss Another Customer Call
         </h1>
+        <p className="mx-auto mt-4 max-w-2xl text-base text-blue-100 sm:text-lg">
+          BookPulse is your 24/7 AI receptionist. It answers questions, books
+          appointments, and captures leads while you sleep — for plumbers, HVAC
+          techs, dentists, and every local service business.
+        </p>
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Link
+            href="/signup"
+            className="w-full rounded-lg bg-white px-8 py-3.5 text-sm font-bold text-blue-700 shadow transition hover:bg-blue-50 sm:w-auto"
+          >
+            Create Free Account
+          </Link>
+          <Link
+            href="/login"
+            className="w-full rounded-lg border border-white/40 px-8 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10 sm:w-auto"
+          >
+            Log In
+          </Link>
+        </div>
+        <p className="mt-4 text-xs text-blue-200">
+          Free to start · No credit card required · Live in minutes
+        </p>
+      </section>
+
+      <div className="mb-8">
+        <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          Live AI Receptionist Demo
+        </h2>
         <p className="mt-2 max-w-2xl text-sm text-slate-500">
           Configure the business on the left, then chat with the AI receptionist
-          on the right as a customer would. Try booking an appointment — it
-          will appear on the{" "}
-          <Link href="/dashboard" className="font-medium text-blue-600 hover:underline">
-            dashboard
-          </Link>
-          .
+          on the right exactly as a customer would. Try booking an appointment —
+          each business gets its own private dashboard and booking page.
         </p>
       </div>
 
@@ -70,7 +95,13 @@ export default function DemoPage() {
               </span>
             </div>
             <div className="min-h-[420px] flex-1">
-              <ChatWidget key={chatKey} business={business} heightClass="h-[520px]" />
+              <ChatWidget
+                key={chatKey}
+                business={business}
+                businessSlug="demo"
+                heightClass="h-[520px]"
+                ownerView
+              />
             </div>
           </div>
         </div>

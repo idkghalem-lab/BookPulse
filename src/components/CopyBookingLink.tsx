@@ -5,16 +5,18 @@ import { useState } from "react";
 interface Props {
   className?: string;
   label?: string;
+  slug?: string;
 }
 
 export default function CopyBookingLink({
   className = "",
   label = "Copy booking link",
+  slug = "demo",
 }: Props) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
-    const url = `${window.location.origin}/book`;
+    const url = `${window.location.origin}/book/${slug}`;
     try {
       await navigator.clipboard.writeText(url);
     } catch {

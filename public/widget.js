@@ -1,13 +1,19 @@
 /* BookPulse embeddable widget loader.
- * Usage: <script src="https://YOUR_DOMAIN/widget.js" data-bookpulse-url="https://YOUR_DOMAIN/widget"></script>
+ * Usage: <script src="https://YOUR_DOMAIN/widget.js" data-bookpulse-slug="your-business-slug"></script>
+ * Or point data-bookpulse-url at a full widget URL (e.g. /widget?slug=your-business-slug).
  */
 (function () {
   var script = document.currentScript;
   if (!script) return;
 
+  var slug = script.getAttribute("data-bookpulse-slug");
   var url =
     script.getAttribute("data-bookpulse-url") ||
     new URL("/widget", script.src).href.replace(/\/widget\.js.*$/, "/widget");
+
+  if (slug && url.indexOf("slug=") === -1) {
+    url += (url.indexOf("?") === -1 ? "?" : "&") + "slug=" + encodeURIComponent(slug);
+  }
 
   if (document.getElementById("bookpulse-widget-frame")) return;
 

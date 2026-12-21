@@ -42,5 +42,4 @@ yarn-error.log*
 next-env.d.ts
 
 # local data stores
-data/bookings.json
-data/business.json
+data/*.json

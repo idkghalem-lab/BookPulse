@@ -10,7 +10,13 @@ interface BookingResult {
   id: string;
 }
 
-export default function BookingPage({ business }: { business: BusinessConfig }) {
+export default function BookingPage({
+  business,
+  businessSlug,
+}: {
+  business: BusinessConfig;
+  businessSlug: string;
+}) {
   const [mode, setMode] = useState<Mode>("chat");
 
   return (
@@ -100,17 +106,27 @@ export default function BookingPage({ business }: { business: BusinessConfig }) 
       <div className="mt-4">
         {mode === "chat" ? (
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 shadow-sm sm:p-4">
-            <ChatWidget business={business} heightClass="h-[480px] sm:h-[520px]" />
+            <ChatWidget
+              business={business}
+              businessSlug={businessSlug}
+              heightClass="h-[480px] sm:h-[520px]"
+            />
           </div>
         ) : (
-          <DirectBookingForm business={business} />
+          <DirectBookingForm business={business} businessSlug={businessSlug} />
         )}
       </div>
     </div>
   );
 }
 
-function DirectBookingForm({ business }: { business: BusinessConfig }) {
+function DirectBookingForm({
+  business,
+  businessSlug,
+}: {
+  business: BusinessConfig;
+  businessSlug: string;
+}) {
   const [form, setForm] = useState({
     customerName: "",
     phone: "",
@@ -152,6 +168,7 @@ function DirectBookingForm({ business }: { business: BusinessConfig }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          businessSlug,
           customerName: form.customerName.trim(),
           phone: form.phone.trim(),
           service: form.service,

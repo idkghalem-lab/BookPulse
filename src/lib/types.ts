@@ -12,13 +12,34 @@ export interface BusinessConfig {
   address: string;
 }
 
+export interface BusinessRecord extends BusinessConfig {
+  id: string;
+  ownerId: string;
+  slug: string;
+  createdAt: string;
+}
+
+export interface UserAccount {
+  id: string;
+  email: string;
+  passwordHash: string;
+  createdAt: string;
+}
+
+export interface SessionRecord {
+  token: string;
+  userId: string;
+  expiresAt: string;
+}
+
 export interface Booking {
   id: string;
+  businessId: string;
   customerName: string;
   phone: string;
   service: string;
   preferredDateTime: string;
-  status: "new" | "confirmed";
+  status: "new" | "confirmed" | "completed";
   createdAt: string;
 }
 
@@ -26,6 +47,8 @@ export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
 }
+
+export const DEMO_SLUG = "demo";
 
 export const SAMPLE_BUSINESS: BusinessConfig = {
   name: "RapidFlow Plumbing",
@@ -40,4 +63,24 @@ export const SAMPLE_BUSINESS: BusinessConfig = {
   hours: "Mon–Fri 7:00 AM – 6:00 PM, Sat 8:00 AM – 2:00 PM, Sun emergency only",
   phone: "(512) 555-0142",
   address: "1847 S Congress Ave, Austin, TX 78704",
+};
+
+export const DEMO_BUSINESS: BusinessRecord = {
+  id: "demo",
+  ownerId: "",
+  slug: DEMO_SLUG,
+  createdAt: "",
+  ...SAMPLE_BUSINESS,
+};
+
+export const DEFAULT_BUSINESS: BusinessConfig = {
+  name: "",
+  type: "Local Service",
+  services: [
+    { name: "General Service Call", price: "Call for pricing" },
+    { name: "Emergency Service", price: "Call for pricing" },
+  ],
+  hours: "Mon–Fri 9:00 AM – 5:00 PM",
+  phone: "",
+  address: "",
 };
